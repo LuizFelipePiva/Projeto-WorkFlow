@@ -293,11 +293,3 @@ npm run lint
 npm run build
 ```
 
-## Problemas comuns
-
-- **Erro de conexão com MySQL:** confirme que o serviço está ativo e revise `DB_HOST`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`.
-- **`JWT_SECRET nao configurado`:** confirme que `backend/.env` existe e contém `JWT_SECRET`.
-- **Frontend não alcança a API:** confirme `VITE_API_URL` e reinicie o Vite após editar o arquivo.
-- **Chat não conecta:** confirme que o backend está ativo, que a origem do frontend está em `FRONTEND_URLS` e que ambos usam o mesmo endereço do backend.
-- **Recuperação de senha não envia e-mail:** revise as variáveis `SMTP_*`, a senha de aplicativo e a configuração da tabela `password_resets`.
-- **Sessão expirada:** entre novamente para receber um token válido.
