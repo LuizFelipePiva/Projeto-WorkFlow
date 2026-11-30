@@ -4,11 +4,17 @@ import { useEffect, useState } from 'react';
 
 import JobCard from '../../../shared/components/JobCard';
 import RemoveJobModal from "../../../shared/components/DeleteJobModal";
+import { Send } from "lucide-react";
+import { Link } from "react-router-dom";
+import PageHeader from "../../../shared/components/PageHeader";
+import EmptyState from "../../../shared/components/EmptyState";
 
 
 export default function AppliedJobs() {
 
   const [appliedJobs, setAppliedJobs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
@@ -22,12 +28,14 @@ export default function AppliedJobs() {
         const response = await api.get('/vagas/minhasVagas');
 
         const filteredJobs = response.data.filter(
-          job => job.flag_status !== 1
+          job => Number(job.flag_status) !== 1
         );
 
         setAppliedJobs(filteredJobs);
       } catch (error) {
-        console.error('Erro ao buscar vagas aplicadas:', error);
+        setError(error.response?.data?.message || "Não foi possível carregar suas candidaturas.");
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -71,7 +79,15 @@ export default function AppliedJobs() {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="page-stack">
+        <PageHeader eyebrow="Sua jornada profissional" title="Minhas candidaturas" description="Acompanhe as oportunidades para as quais você se candidatou e os próximos passos.">
+          <Link to="/dashboard" className="btn-secondary">Explorar oportunidades</Link>
+        </PageHeader>
+        {isLoading ? <p role="status" className="surface p-6 text-sm text-slate-500">Carregando candidaturas...</p> : error ? <p role="alert" className="surface p-6 text-sm text-rose-600">
+          {error}
+        </p> : appliedJobs.length === 0 ? <EmptyState icon={Send} title="Seu talento merece uma oportunidade" description="Explore as vagas e envie sua primeira candidatura. Você poderá acompanhar cada etapa por aqui.">
+          <Link to="/dashboard" className="btn-primary">Encontrar meu próximo projeto</Link>
+        </EmptyState> : <div className="job-grid">
         {appliedJobs.map((job) => (
           <JobCard
             key={job.id_vagas}
@@ -79,6 +95,7 @@ export default function AppliedJobs() {
             onRemoveAplication={openRemoveModal}
           />
         ))}
+        </div>}
       </div>
 
       <RemoveJobModal

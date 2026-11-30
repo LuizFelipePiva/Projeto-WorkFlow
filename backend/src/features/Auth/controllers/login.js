@@ -33,7 +33,7 @@ export const login = async (req, res) => {
         );
 
         res.status(200).json({
-            message: 'Login realizado com sucesso',
+            message: 'Seja Bem-Vindo(a)',
             token,
             user: {
                 id: user.id,

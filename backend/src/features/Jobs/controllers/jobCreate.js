@@ -1,33 +1,71 @@
-import db from '../../../shared/config/db.js';
+import db from "../../../shared/config/db.js";
+import { normalizeRequirements } from "../utils/requirements.js";
 
 export const createJob = async (req, res) => {
+  const formData = req.body?.formData ?? {};
+  const {
+    title,
+    category,
+    salary,
+    location,
+    description,
+    requirements: rawRequirements,
+    data_final,
+  } = formData;
+  const requirements = normalizeRequirements(rawRequirements);
 
-    const {
+  if (requirements.length === 0) {
+    return res.status(400).json({
+      message: "Selecione pelo menos um requisito para a vaga.",
+    });
+  }
+
+  let connection;
+
+  try {
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    const [result] = await connection.query(
+      `INSERT INTO vagas
+        (id_user, title, category, salary, location, data_final, description, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        req.user.id,
         title,
         category,
-        modality,
         salary,
         location,
+        data_final || null,
         description,
-        requirements,
-        data_final,
-    } = req.body.formData;
+        new Date(),
+      ]
+    );
 
-    const created_at = new Date();
-
-    console.log(title, category, modality, salary, location, description, requirements, data_final, created_at);
-
-    try {
-        const id_user = req.user.id;
-        const [result] = await db.query(
-            'INSERT INTO vagas (id_user, title, category, modality, salary, location, data_final, description, requirements, created_at)' +
-            ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [id_user, title, category, modality, salary, location, data_final, description, requirements, created_at]
-        );
-        res.status(201).json({ message: "Vaga criada com sucesso", job: result });
-    } catch (error) {
-        console.error("Erro ao criar vaga:", error);
-        res.status(500).json({ message: "Erro ao criar vaga" });
+    for (const requirement of requirements) {
+      await connection.query(
+        `INSERT INTO vagas_requisitos
+          (id_vagas_vagas_requisitos, requisito)
+         VALUES (?, ?)`,
+        [result.insertId, requirement]
+      );
     }
 
-}
+    await connection.commit();
+
+    return res.status(201).json({
+      message: "Vaga criada com sucesso",
+      job: { id_vagas: result.insertId },
+      requirements,
+    });
+  } catch (error) {
+    if (connection) {
+      await connection.rollback().catch(() => {});
+    }
+
+    console.error("Erro ao criar vaga:", error);
+    return res.status(500).json({ message: "Erro ao criar vaga" });
+  } finally {
+    connection?.release();
+  }
+};

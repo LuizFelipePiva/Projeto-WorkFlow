@@ -113,12 +113,13 @@ export default function Chat() {
   };
 
   return (
-    <div className="h-full min-h-[620px] bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-[340px_1fr]">
-      <aside className="border-r border-gray-200 bg-slate-50 flex flex-col min-h-[280px]">
+    <div className="surface grid min-h-[600px] overflow-hidden lg:h-full lg:min-h-0 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
+      <aside className="flex max-h-[320px] min-h-0 flex-col border-b border-slate-200 bg-white lg:max-h-none lg:border-b-0 lg:border-r">
         <div className="p-5 border-b border-gray-200 bg-white">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Chat</h1>
+              <p className="eyebrow mb-2">Suas conexões</p>
+              <h1 className="text-2xl font-bold text-gray-900">Mensagens</h1>
               <p className="text-sm text-gray-500 mt-1">
                 {isFreelancer
                   ? "Converse com contratantes"
@@ -144,6 +145,7 @@ export default function Chat() {
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
             />
             <input
+              aria-label="Buscar conversa"
               type="text"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -193,7 +195,7 @@ export default function Chat() {
         </div>
       </aside>
 
-      <section className="flex flex-col min-h-[620px] bg-[#f7fbff]">
+      <section className="flex min-h-[440px] min-w-0 flex-col bg-slate-50 lg:min-h-0">
         {activeConversation ? (
           <>
             <header className="h-20 px-5 border-b border-gray-200 bg-white flex items-center justify-between gap-3">
@@ -235,7 +237,7 @@ export default function Chat() {
               </div>
             </header>
 
-            <div ref={messageListRef} className="flex-1 overflow-y-auto p-5 space-y-4">
+            <div ref={messageListRef} className="max-h-[60dvh] min-h-0 flex-1 overflow-y-auto p-5 space-y-4 lg:max-h-none">
               {isLoadingMessages && (
                 <p className="text-sm text-gray-500">Carregando mensagens...</p>
               )}
@@ -292,16 +294,17 @@ export default function Chat() {
                 value={message}
                 onChange={(event) => setDraft({ conversationId: activeConversationId, text: event.target.value })}
                 placeholder="Digite sua mensagem..."
-                className="flex-1 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="field min-w-0 flex-1"
               />
 
               <button
                 type="submit"
-                className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                aria-label={isSending ? "Enviando mensagem" : "Enviar mensagem"}
+                className="btn-primary h-11 shrink-0 !px-3 sm:!px-5"
                 disabled={!message.trim() || isSending || !connected}
               >
                 <Send size={18} />
-                {isSending ? "Enviando..." : "Enviar"}
+                <span className="hidden sm:inline">{isSending ? "Enviando..." : "Enviar"}</span>
               </button>
             </form>
           </>

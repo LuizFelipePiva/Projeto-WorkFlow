@@ -9,12 +9,17 @@ import Jobs from "./features/Jobs/pages/Jobs";
 import Login from "./features/Login/pages/Login";
 import MainPage from "./features/MainPage/pages/MainPage";
 import Register from "./features/Register/pages/Register";
+import ResetPassword from "./features/Login/pages/ResetPassword";
 import Profile from "./features/Profile/pages/Profile";
+import HowWorks from "./features/HowWorks/pages/HowWorks";
+
+import CandidateProfile from "./features/Profile/components/CandidateProfile";
 
 import Notification from "./shared/components/Notification";
 import PrivateLayout from "./shared/components/PrivateLayout";
 import PrivateRoute from "./shared/components/PrivateRoute";
 import PublicRoute from "./shared/components/PublicRoute";
+
 
 function App() {
   return (
@@ -48,6 +53,7 @@ function App() {
             }
           />
           <Route path="/Register" element={<Navigate to="/register" replace />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route
             element={
               <PrivateRoute>
@@ -55,6 +61,15 @@ function App() {
               </PrivateRoute>
             }
           >
+            <Route
+              path="/jobs/:jobId/candidatos/:userId/perfil"
+              element={
+
+                <CandidateProfile />
+
+              }
+            />
+
             <Route path="/dashboard" element={<MainPage />} />
             <Route path="/curriculum" element={<Curriculum />} />
             <Route path="/vagas-aplicadas" element={<AppliedJobs />} />
@@ -63,10 +78,11 @@ function App() {
             <Route path="/jobs/create" element={<CreateJob />} />
             <Route path="/chat" element={<Chat />} />
             <Route path="/perfil" element={<Profile />} />
+            <Route path="/como-funciona" element={<HowWorks />} />
           </Route>
         </Routes>
       </BrowserRouter>
-    </div>
+    </div >
   );
 }
 

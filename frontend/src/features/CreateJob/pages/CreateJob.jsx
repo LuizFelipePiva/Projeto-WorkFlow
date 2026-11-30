@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 // import da api
 import api from "../../../services/api";
 
 // importacao de componentes
 import JobForm from "../../../shared/components/JobForm";
+import PageHeader from "../../../shared/components/PageHeader";
 
 export default function CreateJob() {
     const navigate = useNavigate();
@@ -18,30 +20,23 @@ export default function CreateJob() {
             navigate("/dashboard");
         } catch (error) {
             console.error("Erro ao criar vaga:", error);
+            toast.error(error.response?.data?.message || "Não foi possível criar a vaga.");
         } finally {
             setIsSubmitting(false);
         }
     };
 
     return (
-        <div className="min-h-screen py-10 px-4">
-            <div className="w-[95%] mx-auto bg-white rounded-2xl shadow-lg p-8">
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-800">
-                        Nova Vaga
-                    </h1>
-
-                    <p className="text-gray-500 mt-2">
-                        Preencha as informações da vaga que deseja publicar.
-                    </p>
-                    <hr className="border-gray-300 mt-4" />
-                </div>
+        <div className="page-stack mx-auto max-w-4xl">
+            <PageHeader eyebrow="Conecte ideias a talentos" title="Publique uma oportunidade" description="Conte o que você precisa. Quanto mais clara a descrição, mais fácil encontrar o profissional certo." />
+            <div className="surface p-5 sm:p-8">
 
                 <JobForm
                     onSubmit={handleSubmit}
                     onCancel={() => navigate("/dashboard")}
                     submitLabel="Publicar vaga"
                     isSubmitting={isSubmitting}
+                    useSkillsModal
                 />
             </div>
         </div>

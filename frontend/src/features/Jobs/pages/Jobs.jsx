@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import api from "../../../services/api";
 import { requestChat } from "../../../services/chatSocket";
@@ -10,10 +11,16 @@ import EditJobModal from "../components/EditJobModal";
 import JobCard from "../../../shared/components/JobCard";
 
 import CandidatesModal from "../components/CandidatesModal";
+import { BriefcaseBusiness, Plus } from "lucide-react";
+import PageHeader from "../../../shared/components/PageHeader";
+import EmptyState from "../../../shared/components/EmptyState";
+import { getJobStatus } from "../../../shared/utils/jobStatus";
 
 export default function Jobs() {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -30,6 +37,8 @@ export default function Jobs() {
   const [isUpdatingCandidate, setIsUpdatingCandidate] = useState(false);
   const [showCompleteJobModal, setShowCompleteJobModal] = useState(false);
   const [isCompletingJob, setIsCompletingJob] = useState(false);
+  const expiredJobsCount = jobs.filter((job) => getJobStatus(job).isExpired).length;
+  const openJobsCount = jobs.filter((job) => getJobStatus(job).isInProgress).length;
 
   useEffect(() => {
     const getMyJobs = async () => {
@@ -37,7 +46,9 @@ export default function Jobs() {
         const response = await api.get("/jobs/myJobs");
         setJobs(response.data);
       } catch (error) {
-        console.error("Erro ao buscar vagas:", error);
+        setError(error.response?.data?.message || "Não foi possível carregar suas vagas.");
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -69,13 +80,15 @@ export default function Jobs() {
 
     try {
       setIsDeleting(true);
-      await api.delete(`/jobs/${selectedJob.id_vagas}`);
+      const response = await api.delete(`/jobs/${selectedJob.id_vagas}`);
       setJobs((prev) =>
         prev.filter((job) => job.id_vagas !== selectedJob.id_vagas)
       );
       closeDeleteModal();
+      toast.success(response.data?.message || "Vaga excluída com sucesso.");
     } catch (error) {
       console.error(error);
+      toast.error(error.response?.data?.message || "Não foi possível excluir a vaga.");
     } finally {
       setIsDeleting(false);
     }
@@ -171,8 +184,10 @@ export default function Jobs() {
       setCandidates((prev) =>
         prev.map((candidate) => {
           if (candidate.idvagas_aplicadas === applicationId) {
+            
             return { ...candidate, flag_pendencia: statusLabel };
           }
+          
 
           if (statusValue === 2) {
             return { ...candidate, flag_pendencia: "Recusado" };
@@ -268,7 +283,21 @@ export default function Jobs() {
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="page-stack pb-4">
+        <PageHeader eyebrow="Gestão de oportunidades" title="Minhas vagas" description="Acompanhe seus projetos, conheça os candidatos e encontre a pessoa certa.">
+          <button type="button" onClick={() => navigate("/jobs/create")} className="btn-primary"><Plus size={17} />Publicar vaga</button>
+        </PageHeader>
+        <div className="surface flex flex-wrap items-center gap-5 px-5 py-4 text-sm">
+          <span className="font-semibold text-slate-700">{isLoading || error ? "—" : jobs.length} vagas publicadas</span>
+          <span className="flex items-center gap-2 text-slate-500"><span className="h-2 w-2 rounded-full bg-red-500" />{isLoading || error ? "—" : expiredJobsCount} expiradas</span>
+          <span className="flex items-center gap-2 text-slate-500"><span className="h-2 w-2 rounded-full bg-blue-500" />{isLoading || error ? "—" : openJobsCount} abertas</span>
+          <span className="flex items-center gap-2 text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-500" />{isLoading || error ? "—" : jobs.filter((job) => Number(job.flag_status) === 1).length} concluídas</span>
+        </div>
+        {isLoading ? <p role="status" className="surface p-6 text-sm text-slate-500">Carregando suas vagas...</p> : error ? <p role="alert" className="surface p-6 text-sm text-rose-600">
+          {error}
+        </p> : jobs.length === 0 ? <EmptyState icon={BriefcaseBusiness} title="Seu próximo projeto começa aqui" description="Publique sua primeira vaga e encontre profissionais para tirar sua ideia do papel.">
+          <button type="button" className="btn-primary" onClick={() => navigate("/jobs/create")}><Plus size={17} />Criar minha primeira vaga</button>
+        </EmptyState> : <div className="job-grid">
         {jobs.map((job) => (
           <JobCard
             key={job.id_vagas}
@@ -283,6 +312,7 @@ export default function Jobs() {
             }
           />
         ))}
+        </div>}
       </div>
 
       <DeleteJobModal

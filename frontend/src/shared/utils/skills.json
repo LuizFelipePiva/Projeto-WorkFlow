@@ -1,0 +1,324 @@
+{
+    "skills": [
+        {
+            "name": "JavaScript",
+            "category": "Linguagens"
+        },
+        {
+            "name": "React",
+            "category": "Frontend"
+        },
+        {
+            "name": "C",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Ruby",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Python",
+            "category": "Linguagens"
+        },
+        {
+            "name": "C++",
+            "category": "Linguagens"
+        },
+        {
+            "name": "C#",
+            "category": "Linguagens"
+        },
+        {
+            "name": "VisualBasic",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Java",
+            "category": "Linguagens"
+        },
+        {
+            "name": "SQL",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Go",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Rust",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Swift",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Kotlin",
+            "category": "Linguagens"
+        },
+        {
+            "name": "PHP",
+            "category": "Linguagens"
+        },
+        {
+            "name": "TypeScript",
+            "category": "Linguagens"
+        },
+        {
+            "name": "R",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Lua",
+            "category": "Linguagens"
+        },
+        {
+            "name": "React Native",
+            "category": "Mobile"
+        },
+        {
+            "name": "Flutter",
+            "category": "Mobile"
+        },
+        {
+            "name": "Assembly",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Groovy",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Dart",
+            "category": "Linguagens"
+        },
+        {
+            "name": "MATLAB",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Fortran",
+            "category": "Linguagens"
+        },
+        {
+            "name": "COBOL",
+            "category": "Linguagens"
+        },
+        {
+            "name": "Segurança da Informação",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Criptografia",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Node.js",
+            "category": "Backend"
+        },
+        {
+            "name": "HTML",
+            "category": "Frontend"
+        },
+        {
+            "name": "CSS",
+            "category": "Frontend"
+        },
+        {
+            "name": "Tailwind CSS",
+            "category": "Frontend"
+        },
+        {
+            "name": "Bootstrap",
+            "category": "Frontend"
+        },
+        {
+            "name": "Next.js",
+            "category": "Frontend"
+        },
+        {
+            "name": "Angular",
+            "category": "Frontend"
+        },
+        {
+            "name": "Vue.js",
+            "category": "Frontend"
+        },
+        {
+            "name": "Express.js",
+            "category": "Backend"
+        },
+        {
+            "name": "Flask",
+            "category": "Backend"
+        },
+        {
+            "name": "FastAPI",
+            "category": "Backend"
+        },
+        {
+            "name": "Ruby on Rails",
+            "category": "Backend"
+        },
+        {
+            "name": "ASP.NET Core",
+            "category": "Backend"
+        },
+        {
+            "name": "Django",
+            "category": "Backend"
+        },
+        {
+            "name": "Android SDK",
+            "category": "Mobile"
+        },
+        {
+            "name": "SwiftUI",
+            "category": "Mobile"
+        },
+        {
+            "name": "Expo",
+            "category": "Mobile"
+        },
+        {
+            "name": "MySQL",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "PostgreSQL",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "MongoDB",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "SQL Server",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "SQLite",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "Oracle Database",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "Firebase",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "Supabase",
+            "category": "Banco de Dados"
+        },
+        {
+            "name": "Docker",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "Kubernetes",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "AWS",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "Microsoft Azure",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "Google Cloud",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "Git",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "GitHub",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "Linux",
+            "category": "DevOps e Cloud"
+        },
+        {
+            "name": "TensorFlow",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "PyTorch",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "Pandas",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "NumPy",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "scikit-learn",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "OpenCV",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "RAG",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "LLM",
+            "category": "Inteligência Artificial"
+        },
+        {
+            "name": "Jest",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Cypress",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Playwright",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Selenium",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Postman",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "Pentest",
+            "category": "Testes e Segurança"
+        },
+        {
+            "name": "REST API",
+            "category": "Outras"
+        },
+        {
+            "name": "WebSockets",
+            "category": "Outras"
+        },
+        {
+            "name": "Microserviços",
+            "category": "Outras"
+        },
+        {
+            "name": "Figma",
+            "category": "Outras"
+        },
+        {
+            "name": "WordPress",
+            "category": "Outras"
+        }
+    ]
+}

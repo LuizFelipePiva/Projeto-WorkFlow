@@ -1,116 +1,107 @@
 import { useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
-import api from "../../../services/api";
-import { useNavigate } from "react-router-dom";
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import api from "../../../services/api";
+import AuthLayout from "../../../shared/components/AuthLayout";
+
+import ForgotPasswordModal from "../components/ForgotPasswordModal";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [openForgotPasswordModal, setOpenForgotPasswordModal] = useState(false);
   const navigate = useNavigate();
 
-  const handleLogin = async () => {
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     try {
-      const response = await api.post("/auth/login", {
-        email,
-        password,
-      });
-
-      console.log(response.data);
-      toast.success(response.data?.message);
+      const response = await api.post("/auth/login", { email, password });
+      toast.success(response.data?.message || "Bem-vindo ao Workflow!");
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
-
       navigate("/dashboard");
-
     } catch (err) {
       toast.error(err.response?.data?.message || "Erro ao fazer login");
-      console.log(err);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="flex h-screen">
-
-      {/* LADO ESQUERDO */}
-      <div className="hidden md:flex w-1/2 bg-blue-600 items-center justify-center">
-        <div className="text-white text-center px-10">
-          <h1 className="text-4xl font-bold mb-4">
-            Gerencie seus projetos
-          </h1>
-          <p className="text-lg opacity-80">
-            Organize clientes, tarefas e pagamentos em um só lugar.
-          </p>
+    <AuthLayout>
+      <p className="eyebrow mb-3 text-blue-600">Bem-vindo de volta</p>
+      <h1 className="text-3xl font-bold text-slate-900">Seu próximo projeto espera.</h1>
+      <p className="mt-3 text-sm leading-relaxed text-slate-500">Entre na sua conta e continue de onde parou.</p>
+      <form onSubmit={handleLogin} className="mt-8 space-y-5">
+        <div>
+          <label htmlFor="login-email" className="field-label">E-mail</label>
+          <input
+            id="login-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="seu@email.com"
+            className="field"
+          />
         </div>
-      </div>
-
-      {/* LADO DIREITO */}
-      <div className="flex w-full md:w-1/2 items-center justify-center bg-gray-100">
-        <div className="bg-white p-10 rounded-2xl shadow-xl w-96">
-
-          <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
-            Bem-vindo
-          </h2>
-
-          {/* EMAIL */}
-          <div className="mb-4">
-            <label className="block text-sm text-gray-600 mb-1">
-              Email
-            </label>
+        <div>
+          <label htmlFor="login-password" className="field-label">Senha</label>
+          <div className="relative">
             <input
-              type="email"
-              placeholder="seu@email.com"
-              className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-
-          {/* SENHA */}
-          <div className="mb-6 relative">
-            <label className="block text-sm text-gray-600 mb-1">
-              Senha
-            </label>
-
-            <input
+              id="login-password"
               type={mostrarSenha ? "text" : "password"}
-              placeholder="••••••••"
-              className="w-full p-3 border rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Digite sua senha"
+              className="field pr-12"
             />
 
-            {/* OLHINHO */}
+            <button
+              type="button"
+              className="text-sm text-blue-600 hover:text-blue-800 "
+              onClick={() => setOpenForgotPasswordModal(true)}
+            >
+              Esqueci minha senha
+            </button>
+
+
             <button
               type="button"
               onClick={() => setMostrarSenha(!mostrarSenha)}
-              className="absolute right-3 top-10 text-gray-500"
+              aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+              className="icon-button absolute right-1 top-1"
             >
-              {mostrarSenha ? <FiEye size={20} /> : <FiEyeOff size={20} />}
+              {mostrarSenha ? <Eye size={18} /> : <EyeOff size={18} />}
             </button>
           </div>
-
-          {/* BOTÃO */}
-          <button
-            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition"
-            onClick={handleLogin}
-          >
-            Entrar
-          </button>
-
-          {/* LINK */}
-          <p className="text-sm text-gray-500 text-center mt-4">
-            Não tem conta?{" "}
-            <span
-              onClick={() => navigate("/register")}
-              className="text-blue-600 cursor-pointer"
-            >
-              Cadastre-se
-            </span>
-          </p>
-
         </div>
-      </div>
-    </div>
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full !py-3.5">
+          {isSubmitting ? <LoaderCircle size={18} className="animate-spin" /> : null}
+          {isSubmitting ? "Entrando..." : "Entrar na minha conta"}
+          {!isSubmitting && <ArrowRight size={18} />}
+        </button>
+      </form>
+      <p className="mt-7 border-t border-slate-200 pt-6 text-center text-sm text-slate-500">Ainda não tem uma conta? <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-800">Cadastre-se</Link></p>
+
+      {openForgotPasswordModal && (
+        <ForgotPasswordModal
+          isOpen={openForgotPasswordModal}
+          onClose={() => setOpenForgotPasswordModal(false)}
+          email={email}
+          title = "Esqueci minha senha"
+        />
+      )}
+
+
+    </AuthLayout>
   );
 }

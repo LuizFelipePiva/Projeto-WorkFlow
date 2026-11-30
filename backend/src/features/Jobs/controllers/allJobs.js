@@ -6,12 +6,15 @@ export const allJobs = async (req, res) => {
             `SELECT id_vagas,
             title,
             category,
-            modality,
             salary,
             location,
             data_final,
             description,
-            requirements,
+            COALESCE((
+                SELECT JSON_ARRAYAGG(vr.requisito)
+                FROM vagas_requisitos vr
+                WHERE vr.id_vagas_vagas_requisitos = vagas.id_vagas
+            ), JSON_ARRAY()) AS requirements,
             COALESCE(flag_status, 0) AS flag_status,
             nota_avaliacao,
             users.name AS user_name

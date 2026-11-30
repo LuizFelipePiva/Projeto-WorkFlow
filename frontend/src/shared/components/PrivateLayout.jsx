@@ -15,6 +15,7 @@ const USER_TYPES = {
 export default function PrivateLayout() {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const [profileName, setProfileName] = useState("");
 
   const notificationCenter = useNotifications(user?.id);
 
@@ -39,6 +40,8 @@ export default function PrivateLayout() {
 
     loadUser();
   }, [navigate]);
+
+
 
   useEffect(() => {
     if (!user) return;
@@ -68,13 +71,13 @@ export default function PrivateLayout() {
   };
 
   if (!user) {
-    return <div className="p-6">Carregando...</div>;
+    return <div role="status" className="flex min-h-dvh items-center justify-center text-sm text-slate-500"><span className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" aria-hidden="true" />Preparando seu espaço de trabalho...</div>;
   }
 
   const isFreelancer = user.user_type === USER_TYPES.FREELANCER;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f2f7fb]">
+    <div className="flex h-dvh overflow-hidden bg-[#f5f6fa]">
       <Sidebar
         user={user}
         isFreelancer={isFreelancer}
@@ -82,15 +85,22 @@ export default function PrivateLayout() {
       />
 
       <div className="min-h-0 min-w-0 flex-1 flex flex-col">
-        <Topbar notificationCenter={notificationCenter} />
+        <Topbar
+          notificationCenter={notificationCenter}
+          user={user}
+          profileName={profileName}
+        />
 
-        <main className="min-h-0 flex-1 p-6 overflow-auto">
-          <Outlet
-            context={{
-              user,
-              isFreelancer
-            }}
-          />
+        <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto h-full max-w-[1440px]">
+            <Outlet
+              context={{
+                user,
+                isFreelancer,
+                setProfileName
+              }}
+            />
+          </div>
         </main>
       </div>
     </div>

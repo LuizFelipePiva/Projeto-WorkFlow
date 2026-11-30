@@ -6,7 +6,7 @@ import db from '../../../shared/config/db.js';
 export const register = async (req, res) => {
 
     console.log(req.body);
-    const { name, email, password, user_type, userType, accountType, confirmPassword } = req.body;
+    const { name, email, password, user_type, userType, accountType, cpf, cnpj, telefone, confirmPassword } = req.body;
 
     try {
         if (!process.env.JWT_SECRET) {
@@ -36,8 +36,8 @@ export const register = async (req, res) => {
 
         // Inserir o novo usuario no banco de dados
         const [result] = await db.query(
-            'INSERT INTO users (name, email, password, user_type) VALUES (?, ?, ?, ?)',
-            [name, email, hashedPassword, account]
+            'INSERT INTO users (name, email, password, user_type, cpf, cnpj, telefone) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [name, email, hashedPassword, account, cpf, cnpj, telefone]
         );
 
         const user = {

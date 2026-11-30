@@ -22,9 +22,9 @@ export const getJobCandidates = async (req, res) => {
               va.id_user_vagas_aplicadas AS user_id,
               u.name,
               u.email,
+              u.user_type,
               pf.category,
               pf.descricao AS description,
-              pf.habilidades AS habilities,
               pf.telefone,
               (
                 SELECT ROUND(AVG(v_avaliadas.nota_avaliacao), 1)
@@ -54,7 +54,49 @@ export const getJobCandidates = async (req, res) => {
       [id_vagas]
     );
 
-    return res.status(200).json(candidates);
+    if (candidates.length === 0) {
+      return res.status(200).json([]);
+    }
+
+    const userIds = candidates.map((candidate) => candidate.user_id);
+    const [[skillRows], [courses]] = await Promise.all([
+      db.query(
+        `SELECT id_user_perfil_freelancer_habilidades AS user_id, habilidade
+         FROM perfil_freelancer_habilidades
+         WHERE id_user_perfil_freelancer_habilidades IN (?)`,
+        [userIds]
+      ),
+      db.query(
+        `SELECT id_user_perfil_freelancer_curso AS user_id,
+                nome_curso AS nome,
+                qtd_horas_curso AS duracao
+         FROM perfil_freelancer_curso
+         WHERE id_user_perfil_freelancer_curso IN (?)`,
+        [userIds]
+      ),
+    ]);
+
+    const resumesByUser = new Map(
+      userIds.map((userId) => [String(userId), { habilities: [], cursos: [] }])
+    );
+
+    for (const row of skillRows) {
+      resumesByUser.get(String(row.user_id))?.habilities.push(row.habilidade);
+    }
+
+    for (const row of courses) {
+      resumesByUser.get(String(row.user_id))?.cursos.push({
+        nome: row.nome,
+        duracao: row.duracao,
+      });
+    }
+
+    return res.status(200).json(
+      candidates.map((candidate) => ({
+        ...candidate,
+        ...resumesByUser.get(String(candidate.user_id)),
+      }))
+    );
   } catch (error) {
     console.error("Erro ao buscar candidatos:", error);
     return res.status(500).json({ message: "Erro ao buscar candidatos" });

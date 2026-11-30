@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { CheckCheck, X } from "lucide-react";
-import { IoIosNotificationsOutline } from "react-icons/io";
+import { useLocation, useNavigate, matchPath } from "react-router-dom";
+import { Bell, CheckCheck, ChevronRight, CircleHelp, X } from "lucide-react";
 
-import logo from "../../assets/logoEscura.png";
 
-export default function Topbar({ notificationCenter }) {
+export default function Topbar({
+  notificationCenter,
+  user,
+  profileName = ""
+}) {
   const { items, totalNaoLidas, connected, isLoading, error, refresh, markRead, markAllRead } = notificationCenter;
   const unreadNotifications = items.filter((notification) => !notification.lida);
   const [isOpen, setIsOpen] = useState(false);
@@ -15,6 +17,21 @@ export default function Topbar({ notificationCenter }) {
   const panelRef = useRef(null);
   const bellRef = useRef(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const defaultPageName = {
+    "/dashboard": "Visão geral", "/curriculum": "Meu currículo",
+    "/vagas-aplicadas": "Minhas candidaturas", "/projetos-concluidos": "Projetos concluídos",
+    "/jobs": "Minhas vagas", "/jobs/create": "Publicar vaga", "/chat": "Mensagens",
+    "/perfil": "Meu perfil", "/como-funciona": "Como funciona",
+  }[pathname] || "Seu espaço";
+
+  const candidateProfileRoute = matchPath(
+    "/jobs/:jobId/candidatos/:userId/perfil",
+    pathname
+  );
+  const pageName = candidateProfileRoute
+    ? (profileName ? `Perfil de ${profileName}` : "Perfil do candidato")
+    : defaultPageName;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -65,13 +82,26 @@ export default function Topbar({ notificationCenter }) {
   };
 
   return (
-    <header className="h-20 shrink-0 bg-white flex justify-between items-center gap-4 px-6 relative border-b border-gray-200 shadow-md z-30">
-      <div className="flex h-full min-w-0 items-center justify-center overflow-hidden">
-        {/* Compensa a margem transparente maior abaixo do logo. */}
-        <img src={logo} alt="Workflow" className="w-56 max-w-none shrink-0 translate-y-[4.9%]" />
+    <header className="relative z-30 flex h-[76px] shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 sm:px-6 lg:px-8">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:rounded-lg focus:bg-white focus:p-3">Ir para o conteúdo</a>
+      <div className="flex min-w-0 items-center gap-3 text-sm">
+        <span className="hidden text-slate-400 sm:block">Espaço de trabalho</span>
+        <ChevronRight size={14} className="hidden text-slate-300 sm:block" aria-hidden="true" />
+        <span className="truncate font-semibold text-slate-700">
+          {pageName}
+        </span>
       </div>
 
-      <div ref={containerRef} className="relative shrink-0">
+      <div ref={containerRef} className="relative flex shrink-0 items-center gap-1 sm:gap-3">
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Como funciona"
+          title="Como funciona"
+          onClick={() => navigate("/como-funciona")}
+        >
+          <CircleHelp size={20} aria-hidden="true" />
+        </button>
         <button
           ref={bellRef}
           type="button"
@@ -84,9 +114,9 @@ export default function Topbar({ notificationCenter }) {
             setIsOpen((current) => !current);
             if (!isOpen) refresh();
           }}
-          className="relative flex items-center justify-center w-10 h-10 rounded-full border border-gray-200 text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="icon-button relative"
         >
-          <IoIosNotificationsOutline size={25} aria-hidden="true" />
+          <Bell size={20} aria-hidden="true" />
           {totalNaoLidas > 0 && (
             <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-semibold border-2 border-white">
               {totalNaoLidas > 99 ? "99+" : totalNaoLidas}
@@ -94,6 +124,19 @@ export default function Topbar({ notificationCenter }) {
           )}
         </button>
 
+        <button
+          type="button"
+          onClick={() => navigate("/perfil")}
+          aria-label="Abrir meu perfil"
+          className="ml-1 hidden items-center gap-3 border-l border-slate-200 pl-5 sm:flex"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
+            {user?.name?.charAt(0).toUpperCase() || "W"}
+          </span>
+          <span className="hidden max-w-32 truncate text-sm font-semibold text-slate-700 xl:block">
+            {user?.name?.split(" ")[0]}
+          </span>
+        </button>
         {isOpen && (
           <div
             ref={panelRef}
@@ -101,7 +144,7 @@ export default function Topbar({ notificationCenter }) {
             role="dialog"
             aria-labelledby="notification-title"
             tabIndex={-1}
-            className="absolute right-0 top-12 w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-200 bg-white shadow-xl overflow-hidden focus:outline-none"
+            className="absolute right-0 top-14 w-96 max-w-[calc(100vw-6rem)] rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden focus:outline-none"
           >
             <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
               <div>
@@ -132,7 +175,9 @@ export default function Topbar({ notificationCenter }) {
 
             {(error || actionError) && (
               <div role="alert" className="m-3 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                <p>{actionError || error}</p>
+                <p>
+                  {actionError || error}
+                </p>
                 {connected && (
                   <button type="button" onClick={() => { setActionError(""); refresh(); }} className="mt-2 font-medium underline">
                     Atualizar lista

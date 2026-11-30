@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { Star, Trophy } from "lucide-react";
+import EmptyState from "../../../shared/components/EmptyState";
+import PageHeader from "../../../shared/components/PageHeader";
 
 import api from "../../../services/api";
 import JobCard from "../../../shared/components/JobCard";
 
 export default function FinishedJobs() {
   const [projects, setProjects] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -35,20 +37,19 @@ export default function FinishedJobs() {
     : 0;
   const formattedRating = averageRating.toLocaleString("pt-BR");
   if (isLoading) {
-    return <p className="text-gray-600">Carregando projetos concluídos...</p>;
+    return <p role="status" className="surface p-6 text-sm text-slate-500">Carregando projetos concluídos...</p>;
   }
 
   if (error) {
-    return <p className="text-red-600">{error}</p>;
+    return <p role="alert" className="surface p-6 text-sm text-red-600">{error}</p>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="bg-white p-5 rounded-xl shadow">
+    <div className="page-stack pb-6">
+      <PageHeader eyebrow="Cada entrega, uma conquista" title="Projetos concluídos" description="Seu histórico de projetos finalizados e avaliações recebidas." />
+      <div className="surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold text-gray-800">
-            Projetos concluídos
-          </h1>
+          <div className="flex items-center gap-4"><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Trophy size={24} /></span><div><p className="text-2xl font-bold text-slate-800">{projects.length}</p><p className="text-xs text-slate-500">Projetos entregues</p></div></div>
 
           <div className="flex flex-col items-start gap-1">
             <span className="bg-blue-100 text-blue-700 text-xs px-3 py-1 rounded-full shrink-0">
@@ -92,11 +93,9 @@ export default function FinishedJobs() {
       </div>
 
       {projects.length === 0 ? (
-        <div className="bg-white p-5 rounded-xl shadow">
-          <p className="text-gray-500">Nenhum projeto concluído encontrado.</p>
-        </div>
+        <EmptyState icon={Trophy} title="Suas conquistas vão aparecer aqui" description="Quando um contratante finalizar um projeto aprovado, você verá a entrega e a avaliação nesta página." />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="job-grid">
           {projects.map((project) => (
             <JobCard key={project.id_vagas} job={project} />
           ))}

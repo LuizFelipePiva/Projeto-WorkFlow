@@ -1,7 +1,13 @@
 import axios from "axios";
 
+const apiUrl = import.meta.env.VITE_API_URL?.trim();
+
+if (!apiUrl) {
+  throw new Error("Defina VITE_API_URL no frontend/.env e reinicie o Vite.");
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
+  baseURL: apiUrl,
 });
 
 api.interceptors.request.use((config) => {

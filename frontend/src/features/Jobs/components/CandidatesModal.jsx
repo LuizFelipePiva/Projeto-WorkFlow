@@ -1,6 +1,8 @@
 import Modal from "../../../shared/components/Modal";
 import { IoChatboxEllipsesOutline } from "react-icons/io5";
 import { FaCheck, FaXmark } from "react-icons/fa6";
+import { FaRegUser } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 
 export default function CandidatesModal({
   isOpen,
@@ -14,6 +16,8 @@ export default function CandidatesModal({
   onChat
 }) {
   const title = job?.title ? `Candidatos - ${job.title}` : "Candidatos";
+  
+  const navigate = useNavigate();
 
   const statusConfig = {
     Pendente: {
@@ -29,11 +33,6 @@ export default function CandidatesModal({
       icon: "bg-red-400"
     }
   };
-  //console.log(candidates.flag_pendencia)
-  // const status = statusConfig[candidates.flag_pendencia] ?? {
-  //   card: "",
-  //   icon: ""
-  // };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} contentClassName="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -73,6 +72,12 @@ export default function CandidatesModal({
               card: "",
               icon: "bg-gray-100 text-gray-700",
             };
+            const ratingAverage = Number(candidate.media_avaliacoes);
+            const ratingCount = Number(candidate.total_avaliacoes);
+            const hasRatings = ratingCount > 0
+              && Number.isFinite(ratingAverage)
+              && ratingAverage >= 1
+              && ratingAverage <= 5;
 
             return (
               <div
@@ -102,42 +107,30 @@ export default function CandidatesModal({
                     </span>
                   </div>
 
-                  <div>
-                    <span className="block text-gray-500">Categoria</span>
-                    <span className="text-gray-800">
-                      {candidate.category || "Não informada"}
-                    </span>
-                  </div>
+
 
                   <div>
                     <span className="block text-gray-500">Média de avaliações</span>
                     <span className="text-gray-800">
-                      {candidate.media_avaliações
-                        ? `${Number(candidate.media_avaliações).toLocaleString("pt-BR", {
-                            maximumFractionDigits: 1,
-                          })} / 5 (${candidate.total_avaliações})`
+                      {hasRatings
+                        ? `${ratingAverage.toLocaleString("pt-BR", {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                        })} / 5 (${ratingCount})`
                         : "Sem avaliações"}
                     </span>
                   </div>
                 </div>
 
-                {candidate.habilities && (
-                  <div className="mt-3 text-xs">
-                    <span className="block text-gray-500">Habilidades</span>
-                    <p className="text-gray-800 whitespace-pre-line line-clamp-2">
-                      {candidate.habilities}
-                    </p>
-                  </div>
-                )}
-
-                {candidate.description && (
-                  <div className="mt-3 text-xs">
-                    <span className="block text-gray-500">Descrição</span>
-                    <p className="text-gray-800 whitespace-pre-line line-clamp-2">
-                      {candidate.description}
-                    </p>
-                  </div>
-                )}
+                <div>
+                  <button
+                  type="button"
+                  className="mt-3 px-3 py-1.5 rounded-lg bg-blue-100 text-blue-900 text-xs font-medium flex gap-1 items-center hover:bg-blue-200"
+                  onClick={() => navigate(`/jobs/${job.id_vagas}/candidatos/${candidate.user_id}/perfil`)}
+                  >
+                    <FaRegUser size={16} />Ver perfil
+                  </button>
+                </div>
 
                 {(onAprove || onRecuse) && candidate.flag_pendencia === "Pendente" && (
                   <div className="mt-3 flex justify-end gap-2 border-t border-gray-100 pt-3">

@@ -1,185 +1,203 @@
-import { useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { createElement, useState } from "react";
+import { ArrowRight, BriefcaseBusiness, Eye, EyeOff, LoaderCircle, UserRound } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-
 import api from "../../../services/api";
+import AuthLayout from "../../../shared/components/AuthLayout";
+import { PatternFormat } from 'react-number-format';
 
 export default function Register() {
   const [name, setName] = useState("");
+  const [cpf, setCpf] = useState("");
+  const [cnpj, setCnpj] = useState("");
+  const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [accountType, setAccountType] = useState("freelancer");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
 
-  const handleRegister = async () => {
-    if (password !== confirmPassword) {
-      toast.error("As senhas nao coincidem");
-      return;
-    }
-
+  const handleRegister = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    if (password !== confirmPassword) { toast.error("As senhas não coincidem"); return; }
+    setIsSubmitting(true);
     try {
-      const response = await api.post("/auth/register", {
-        name,
-        email,
-        password,
-        accountType,
-        confirmPassword,
-      });
-
+      const response = await api.post("/auth/register", { name, email, password, cpf, cnpj, telefone, accountType, confirmPassword });
       toast.success(response.data?.message || "Registro realizado com sucesso");
       localStorage.setItem("token", response.data.token);
       localStorage.setItem("user", JSON.stringify(response.data.user));
       navigate("/dashboard");
     } catch (err) {
       toast.error(err.response?.data?.message || "Erro no registro");
-      console.error(err);
-    }
+    } finally { setIsSubmitting(false); }
   };
 
   return (
-    <div className="flex h-screen">
-      <div className="hidden md:flex w-1/2 bg-blue-600 items-center justify-center">
-        <div className="text-white text-center px-10">
-          <h1 className="text-4xl font-bold mb-4">
-            Crie sua conta
-          </h1>
-          <p className="text-lg opacity-80">
-            Comece a organizar seus projetos e clientes hoje mesmo.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex w-full md:w-1/2 items-center justify-center bg-gray-100">
-        <div className="bg-white p-10 rounded-2xl shadow-xl w-96">
-          <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
-            Cadastro
-          </h2>
-
-          <div className="mb-5">
-            <label className="block text-sm text-gray-600 mb-2">
-              Tipo de conta
-            </label>
-
-            <div className="relative grid grid-cols-2 rounded-xl bg-gray-100 p-1">
-              <span
-                className={`absolute left-1 top-1 bottom-1 w-[calc(50%-0.25rem)] rounded-lg bg-white shadow-sm transition-transform duration-200 ${
-                  accountType === "contratante" ? "translate-x-full" : ""
-                }`}
-              />
-
+    <AuthLayout>
+      <p className="eyebrow mb-3 text-blue-600">Faça parte do Workflow</p>
+      <h1 className="text-3xl font-bold text-slate-900">Vamos construir algo?</h1>
+      <p className="mt-3 text-sm text-slate-500">Crie sua conta e conecte-se a novas possibilidades.</p>
+      <form onSubmit={handleRegister} className="mt-7 space-y-4">
+        <fieldset>
+          <legend className="field-label">Como você quer começar?</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {[{ value: "freelancer", label: "Sou freelancer", description: "Quero encontrar projetos", icon: UserRound }, { value: "contratante", label: "Sou contratante", description: "Quero encontrar talentos", icon: BriefcaseBusiness }].map(({ value, label, description, icon }) => (
               <button
+                key={value}
                 type="button"
-                onClick={() => setAccountType("freelancer")}
-                aria-pressed={accountType === "freelancer"}
-                className={`relative z-10 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  accountType === "freelancer" ? "text-blue-600" : "text-gray-500"
-                }`}
+                onClick={() => setAccountType(value)}
+                aria-pressed={accountType === value}
+                className={`rounded-xl border p-3 text-left ${accountType === value ? "border-blue-400 bg-blue-50 text-blue-700 ring-1 ring-blue-400" : "border-slate-200 bg-white text-slate-500 hover:border-blue-200"}`}
               >
-                Freelancer
+                {createElement(icon, { size: 19, className: "mb-2" })}
+                <span className="block text-xs font-bold">
+                  {label}
+                </span>
+                <span className="mt-1 block text-[11px]">
+                  {description}
+                </span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => setAccountType("contratante")}
-                aria-pressed={accountType === "contratante"}
-                className={`relative z-10 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  accountType === "contratante" ? "text-blue-600" : "text-gray-500"
-                }`}
-              >
-                Contratante
-              </button>
-            </div>
+            ))}
           </div>
-          
-
-          <div className="mb-4">
-            <label className="block text-sm text-gray-600 mb-1">
-              Nome
-            </label>
-            <input
+        </fieldset>
+        <div>
+          <label htmlFor="register-name" className="field-label">Nome completo</label>
+          <input
+            id="register-name"
+            type="text"
+            required
+            autoComplete="name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Como podemos chamar você?"
+            className="field"
+          />
+        </div>
+        {accountType === "freelancer" && (
+          <div>
+            <label htmlFor="cpf" className="field-label">CPF</label>
+            <PatternFormat
+              format="###.###.###-##"
+              mask="_"
+              id="cpf"
               type="text"
-              placeholder="Seu nome"
-              className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setName(e.target.value)}
+              required
+              autoComplete="cpf"
+              value={cpf}
+              onChange={(event) => setCpf(event.target.value)}
+              className="field"
+              placeholder="123.456.789-00"
             />
           </div>
+        )}
 
-          <div className="mb-4">
-            <label className="block text-sm text-gray-600 mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              placeholder="seu@email.com"
-              className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setEmail(e.target.value)}
+        {accountType === "contratante" && (
+          <div>
+            <label htmlFor="cnpj" className="field-label">CNPJ</label>
+            <PatternFormat
+              format="##.###.###/####-##"
+              mask="_"
+              id="cnpj"
+              type="text"
+              required
+              autoComplete="cnpj"
+              value={cnpj}
+              valueIsNumericString
+              onValueChange={({ value }) => setCnpj(value)}
+              className="field"
+              placeholder="00.000.000/0000-00"
             />
           </div>
+        )}
 
-          <div className="mb-6 relative">
-            <label className="block text-sm text-gray-600 mb-1">
-              Senha
-            </label>
-
-            <input
-              type={mostrarSenha ? "text" : "password"}
-              placeholder="********"
-              className="w-full p-3 border rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setPassword(e.target.value)}
-            />
-
-            <button
-              type="button"
-              onClick={() => setMostrarSenha(!mostrarSenha)}
-              className="absolute right-3 top-10 text-gray-500"
-            >
-              {mostrarSenha ? <FiEye size={20} /> : <FiEyeOff size={20} />}
-            </button>
-          </div>
-
-          <div className="mb-6 relative">
-            <label className="block text-sm text-gray-600 mb-1">
-              Confirmar senha
-            </label>
-
-            <input
-              type={mostrarSenha ? "text" : "password"}
-              placeholder="********"
-              className="w-full p-3 border rounded-lg pr-10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-
-            <button
-              type="button"
-              onClick={() => setMostrarSenha(!mostrarSenha)}
-              className="absolute right-3 top-10 text-gray-500"
-            >
-              {mostrarSenha ? <FiEye size={20} /> : <FiEyeOff size={20} />}
-            </button>
-          </div>
-
-          <button
-            className="w-full bg-blue-600 text-white p-3 rounded-lg font-semibold hover:bg-blue-700 transition"
-            onClick={handleRegister}
-          >
-            Cadastrar
-          </button>
-
-          <p className="text-sm text-gray-500 text-center mt-4">
-            Já tem conta?{" "}
-            <span
-              onClick={() => navigate("/login")}
-              className="text-blue-600 cursor-pointer"
-            >
-              Fazer login
-            </span>
-          </p>
+        <div>
+          <label htmlFor="telefone" className="field-label">Telefone</label>
+          <PatternFormat
+            format={"+55 (##) #####-####"}
+            mask="_"
+            allowEmptyFormatting
+            id="telefone"
+            type="tel"
+            required
+            autoComplete="tel"
+            value={telefone}
+            valueIsNumericString
+            onValueChange={({ value }) => setTelefone(value)}
+            className="field"
+            placeholder="+55 (00) 0000-0000"
+          />
         </div>
-      </div>
-    </div>
+
+        <div>
+          <label htmlFor="register-email" className="field-label">E-mail</label>
+          <input
+            id="register-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="seu@email.com"
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="register-password" className="field-label">Senha</label>
+          <div className="relative">
+            <input
+              id="register-password"
+              type={mostrarSenha ? "text" : "password"}
+              required
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Crie sua senha"
+              className="field pr-12"
+            />
+            <button
+              type="button"
+              onClick={() => setMostrarSenha(!mostrarSenha)}
+              aria-label={mostrarSenha ? "Ocultar senhas" : "Mostrar senhas"}
+              className="icon-button absolute right-1 top-1"
+            >
+              {mostrarSenha ? <Eye size={18} /> : <EyeOff size={18} />}
+            </button>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="register-confirm" className="field-label">Confirmar senha</label>
+          <div className="relative">
+            <input
+              id="register-confirm"
+              type={mostrarSenha ? "text" : "password"}
+              required
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Digite a senha novamente"
+              className="field"
+            />
+            <button
+              type="button"
+              onClick={() => setMostrarSenha(!mostrarSenha)}
+              aria-label={mostrarSenha ? "Ocultar senhas" : "Mostrar senhas"}
+              className="icon-button absolute right-1 top-1"
+            >
+              {!mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full !py-3.5">
+          {isSubmitting ? <LoaderCircle size={18} className="animate-spin" /> : null}
+          {isSubmitting ? "Criando conta..." : "Criar minha conta"}
+          {!isSubmitting && <ArrowRight size={18} />}
+        </button>
+      </form>
+      <p className="mt-6 text-center text-sm text-slate-500">Já tem uma conta? <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-800">Fazer login</Link></p>
+    </AuthLayout>
   );
 }

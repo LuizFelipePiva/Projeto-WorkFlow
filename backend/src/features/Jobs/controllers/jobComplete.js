@@ -39,12 +39,15 @@ export const getCompletedFreelancerJobs = async (req, res) => {
       `SELECT v.id_vagas,
               v.title,
               v.category,
-              v.modality,
               v.salary,
               v.location,
               v.data_final,
               v.description,
-              v.requirements,
+              COALESCE((
+                SELECT JSON_ARRAYAGG(vr.requisito)
+                FROM vagas_requisitos vr
+                WHERE vr.id_vagas_vagas_requisitos = v.id_vagas
+              ), JSON_ARRAY()) AS requirements,
               v.usuario_selecionado,
               COALESCE(v.flag_status, 0) AS flag_status,
               v.nota_avaliacao,
