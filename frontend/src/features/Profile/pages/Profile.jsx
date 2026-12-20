@@ -90,8 +90,6 @@ export default function Profile({ profile, readOnly = false }) {
     currency: "BRL",
   });
 
-  console.log(professionalData);
-
   return (
     <div className="page-stack">
 

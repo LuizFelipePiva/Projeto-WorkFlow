@@ -22,10 +22,11 @@ export const getJobCandidates = async (req, res) => {
               va.id_user_vagas_aplicadas AS user_id,
               u.name,
               u.email,
+              u.cpf,
               u.user_type,
               pf.category,
               pf.descricao AS description,
-              pf.telefone,
+              u.telefone,
               (
                 SELECT ROUND(AVG(v_avaliadas.nota_avaliacao), 1)
                 FROM vagas v_avaliadas

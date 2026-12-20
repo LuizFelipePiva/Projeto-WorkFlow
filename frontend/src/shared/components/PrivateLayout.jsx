@@ -12,6 +12,8 @@ const USER_TYPES = {
   CONTRATANTE: 1,
 };
 
+const SESSION_EXPIRED_TOAST_ID = "session-expired";
+
 export default function PrivateLayout() {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
@@ -20,25 +22,36 @@ export default function PrivateLayout() {
   const notificationCenter = useNotifications(user?.id);
 
   useEffect(() => {
+    let isActive = true;
     const token = localStorage.getItem("token");
 
     if (!token) {
       navigate("/login");
-      return;
+      return () => {
+        isActive = false;
+      };
     }
 
     const loadUser = async () => {
       try {
         const response = await api.get("/auth/me");
-        setUser(response.data.user || response.data);
+        if (isActive) setUser(response.data.user || response.data);
       } catch (err) {
+        if (!isActive) return;
+
         localStorage.removeItem("token");
-        toast.error(err.response?.data?.message || "Sessao expirada");
+        toast.error(err.response?.data?.message || "Sessao expirada", {
+          toastId: SESSION_EXPIRED_TOAST_ID,
+        });
         navigate("/login");
       }
     };
 
     loadUser();
+
+    return () => {
+      isActive = false;
+    };
   }, [navigate]);
 
 
@@ -48,7 +61,9 @@ export default function PrivateLayout() {
     const expireSession = () => {
       chatSocket.disconnect();
       localStorage.removeItem("token");
-      toast.error("Sessão expirada. Entre novamente.");
+      toast.error("Sessão expirada. Entre novamente.", {
+        toastId: SESSION_EXPIRED_TOAST_ID,
+      });
       navigate("/login", { replace: true });
     };
     const onConnectError = (error) => {

@@ -82,8 +82,7 @@ export const getFreelancerProfile = async (req, res) => {
     const [profiles] = await db.query(
       `SELECT user_id,
               category,
-              descricao AS description,
-              telefone
+              descricao AS description
        FROM perfil_freelancer
        WHERE user_id = ?`,
       [req.user.id]
@@ -120,7 +119,7 @@ export const getFreelancerProfile = async (req, res) => {
 };
 
 export const saveFreelancerProfile = async (req, res) => {
-  const { category, description, habilities, telefone } = req.body;
+  const { category, description, habilities } = req.body;
   const normalizedSkills = normalizeSkills(habilities);
   const normalized = normalizeCourses(req.body?.cursos);
 
@@ -146,13 +145,12 @@ export const saveFreelancerProfile = async (req, res) => {
 
     await connection.query(
       `INSERT INTO perfil_freelancer
-        (user_id, category, descricao, telefone)
-       VALUES (?, ?, ?, ?)
+        (user_id, category, descricao)
+       VALUES (?, ?, ?)
        ON DUPLICATE KEY UPDATE
         category = VALUES(category),
-        descricao = VALUES(descricao),
-        telefone = VALUES(telefone)`,
-      [req.user.id, category, description, telefone]
+        descricao = VALUES(descricao)`,
+      [req.user.id, category, description]
     );
 
     await replaceFreelancerCourses(connection, req.user.id, normalized.cursos);

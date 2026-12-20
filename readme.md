@@ -277,6 +277,8 @@ notifications:changed
 
 ## Testes e qualidade
 
+O roteiro dos testes manuais, o escopo dos testes automatizados e as instruções de execução estão em [docs/testes.md](docs/testes.md).
+
 Backend, a partir de `backend/`:
 
 ```bash
